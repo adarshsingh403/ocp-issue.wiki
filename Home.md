@@ -40,3 +40,36 @@ All pods should be running
 oc get co
 oc get no
 
+
+Lable worker node as Infra:
+
+oc label node tsbahvskplusgoldin1.arabbanking.local node-role.kubernetes.io/infra=
+oc label node tsbahvskplusgoldin1.arabbanking.local node-role.kubernetes.io=infra
+
+kubectl label node tsbahvskplusgoldin1.arabbanking.local node-role.kubernetes.io/worker-
+
+
+apiVersion: machineconfiguration.openshift.io/v1
+kind: MachineConfigPool
+metadata:
+  name: infra
+spec:
+  machineConfigSelector:
+    matchExpressions:
+    - key: machineconfiguration.openshift.io/role
+      operator: In
+      values:
+      - worker
+      - infra
+  nodeSelector:
+    matchLabels:
+      node-role.kubernetes.io/infra: ""
+[kplus@tsbahvskpftobuat ~]$
+
+Upload log to redhat using curl:
+
+curl -k -u adarsh.singh86 \
+-F "files[]=@must-gather.local.4064676922158241641.tar.gz" \
+"https://access.redhat.com/hydra/rest/cases/04299579/attachments"
+
+
