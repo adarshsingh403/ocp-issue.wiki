@@ -10,3 +10,33 @@ $ oc delete pod -n openshift-ovn-kuberenets <failing-pod>
 Restart the failing kube-apiserver installer pods so it recreates and reclaims the port cleanly.
 $ oc delete pod -n openshift-kube-apiserver <failing-api-pod>
 
+
+
+Issue: Chrony.conf file misconfiguration:
+on-disk validation fails on file content mismatch during MCO upgrade in OpenShift 4
+https://access.redhat.com/solutions/5315421
+
+Perform one by one on all nodes.
+
+FILE_PATH=/etc/chrony.conf
+
+NODE=tsbahvskplusgoldw2.arabbanking.local
+
+CURRENTCONFIG=$(oc get nodes ${NODE} -o json | \
+  jq -r '.metadata.annotations."machineconfiguration.openshift.io/currentConfig"')
+
+oc get mc ${CURRENTCONFIG} -o json | \
+  jq -r --arg file_path ${FILE_PATH} '.spec.config.storage.files[] | select(.path == $file_path) | .contents.source' | \
+  cut -d',' -f1
+
+oc debug node/${NODE} -- chroot /host bash -c "jq -r --arg file_path ${FILE_PATH} '.spec.config.storage.files[] | select(.path == \$file_path) | .contents.source' /etc/machine-config-daemon/currentconfig | cut -d',' -f2- | base64 -d > ${FILE_PATH}"
+
+
+
+Validation:
+
+oc get pods -n openshift-machine-config-operator -l k8s-app=machine-config-daemon -o wide | grep [node_name]
+All pods should be running 
+oc get co
+oc get no
+
